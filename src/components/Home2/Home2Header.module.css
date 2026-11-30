@@ -1,10 +1,14 @@
 .header {
-  position: absolute;
+  position: fixed;
   top: 0;
   left: 0;
   width: 100%;
   z-index: 100;
-  padding: 1.5rem 0;
+  padding: 1rem 0;
+  background: rgba(5, 20, 43, 0.42);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  -webkit-backdrop-filter: blur(18px) saturate(135%);
+  backdrop-filter: blur(18px) saturate(135%);
 }
 
 .container {
@@ -39,19 +43,20 @@
 .logoText {
   display: flex;
   flex-direction: column;
+  row-gap: 0.16rem;
 }
 
 .logoText strong {
-  font-family: var(--font-display);
-  font-size: 1.125rem;
-  font-weight: 800;
+  font-family: var(--font-plus-jakarta), sans-serif;
+  font-size: 1.25rem;
+  font-weight: 700;
   color: white;
   line-height: 1.1;
 }
 
 .logoText span {
-  font-family: var(--font-sans);
-  font-size: 0.7rem;
+  font-family: var(--font-plus-jakarta), sans-serif;
+  font-size: 0.76rem;
   color: var(--h2-accent-yellow);
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -100,9 +105,9 @@
 }
 
 .ctaBtn {
-  background: var(--h2-primary);
+  background: transparent;
   color: white;
-  border: none;
+  border: 0;
   padding: 0.75rem 1.5rem;
   border-radius: 99px;
   font-family: var(--font-sans);
@@ -112,13 +117,29 @@
   align-items: center;
   gap: 0.5rem;
   cursor: pointer;
-  transition: all 0.3s ease;
-  box-shadow: 0 0 20px rgba(24, 76, 216, 0.4);
+  transition: color 0.25s ease, transform 0.25s ease, box-shadow 0.7s ease;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  box-shadow:
+    0 0 8px rgba(255, 71, 126, 0.24),
+    2px 0 15px rgba(255, 153, 72, 0.18),
+    0 2px 22px rgba(255, 228, 94, 0.15),
+    -2px 0 28px rgba(72, 220, 154, 0.14),
+    0 -2px 34px rgba(66, 199, 255, 0.18),
+    0 0 40px rgba(116, 116, 255, 0.19),
+    0 0 46px rgba(193, 95, 255, 0.16);
 }
 
 .ctaBtn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 5px 25px rgba(24, 76, 216, 0.6);
+  transform: translateY(-1px);
+  box-shadow:
+    0 0 10px rgba(255, 71, 126, 0.4),
+    2px 0 19px rgba(255, 153, 72, 0.32),
+    0 2px 28px rgba(255, 228, 94, 0.28),
+    -2px 0 36px rgba(72, 220, 154, 0.25),
+    0 -2px 44px rgba(66, 199, 255, 0.3),
+    0 0 52px rgba(116, 116, 255, 0.3),
+    0 0 60px rgba(193, 95, 255, 0.25);
 }
 
 /* Sidebar Overlay */

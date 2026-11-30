@@ -153,14 +153,14 @@
   margin-top: 15px;
 }
 
-:global(.swiper-pagination-bullet) {
+.customPagination :global(.swiper-pagination-bullet) {
   width: 8px;
   height: 8px;
   background: rgba(255, 255, 255, 0.3) !important;
   opacity: 1 !important;
 }
 
-:global(.swiper-pagination-bullet-active) {
+.customPagination :global(.swiper-pagination-bullet-active) {
   background: white !important;
 }
 

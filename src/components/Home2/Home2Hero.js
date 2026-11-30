@@ -1,280 +1,115 @@
 "use client";
 
-import React from "react";
-import { motion } from "framer-motion";
-import gsap from "gsap";
-import { useGSAP } from "@gsap/react";
+import React, { useRef, useState } from "react";
 import { Swiper, SwiperSlide } from "swiper/react";
-import { Autoplay, Pagination, EffectFade } from "swiper/modules";
+import { Autoplay, EffectFade } from "swiper/modules";
 import "swiper/css";
-import "swiper/css/pagination";
 import "swiper/css/effect-fade";
 import styles from "./Home2Hero.module.css";
-import { ArrowRight, Play, Users, Trophy, Award, Home, BookOpen, Microscope, Image as ImageIcon } from "lucide-react";
-import Image from "next/image";
-import { useRef } from "react";
+import {
+  BookOpen,
+  FlaskConical,
+  Footprints,
+  ShieldCheck,
+  Landmark,
+} from "lucide-react";
+
+const slides = [
+  {
+    image: "/crousel-img3.png",
+    title: <>Experience<br />campus life</>,
+    description:
+      "Academics, sports, co-curriculars and a vibrant student community — all in one inspiring campus at Madhapur.",
+    category: "Academics",
+    icon: BookOpen,
+  },
+  {
+    image: "/crousel-img2.png",
+    title: <>Discover<br />what’s possible</>,
+    description:
+      "Explore hands-on learning, modern labs and the ideas that help every student build a bright future.",
+    category: "Innovation & Labs",
+    icon: FlaskConical,
+  },
+  {
+    image: "/crousel-img1.png",
+    title: <>More than<br />the classroom</>,
+    description:
+      "Find your passion through sport, creativity and a close-knit campus community that grows together.",
+    category: "Sports",
+    icon: Footprints,
+  },
+  {
+    image: "/crousel-img3.png",
+    title: <>Learn, grow<br />and belong</>,
+    description:
+      "A supportive school community where students discover their strengths and make every day count.",
+    category: "Co-curriculars",
+    icon: ShieldCheck,
+  },
+  {
+    image: "/crousel-img3.png",
+    title: <>A campus<br />to call your own</>,
+    description:
+      "See the spaces, people and experiences that make school life at Madhapur inspiring and memorable.",
+    category: "Campus Life",
+    icon: Landmark,
+  },
+];
 
 export default function Home2Hero() {
-  const pagination = {
-    clickable: true,
-    renderBullet: function (index, className) {
-      return '<span class="' + className + ' ' + styles.customBullet + '"></span>';
-    },
-  };
-
-  const heroRef = useRef(null);
-
-  useGSAP(() => {
-    gsap.from(".heroOverlayStat", {
-      opacity: 0,
-      y: 50,
-      duration: 0.8,
-      delay: 0.5,
-      ease: "power2.out",
-    });
-
-    gsap.from(".heroRightNav", {
-      opacity: 0,
-      x: 50,
-      duration: 0.8,
-      delay: 0.8,
-      ease: "power2.out",
-    });
-
-    gsap.from(".heroPlayBtn", {
-      opacity: 0,
-      scale: 0,
-      duration: 0.8,
-      delay: 1,
-      ease: "power2.out",
-    });
-  }, { scope: heroRef });
+  const swiperRef = useRef(null);
+  const [activeIndex, setActiveIndex] = useState(0);
 
   return (
-    <section className={styles.heroSection} ref={heroRef}>
-      {/* Dynamic Deep Space/Sunset Background Elements (Fixed behind slider) */}
-      <div className={styles.globalBgElements}>
-        <div className={styles.glowOrbPlanet} />
-        <div className={styles.glowOrbTopLeft} />
-        <div className={styles.glowOrbBottomRight} />
-        <div className={styles.starsOverlay} />
-      </div>
-
+    <section className={styles.heroSection} aria-label="Campus life carousel">
       <Swiper
-        modules={[Autoplay, Pagination, EffectFade]}
+        modules={[Autoplay, EffectFade]}
         effect="fade"
-        speed={1000}
-        autoplay={{ delay: 6000, disableOnInteraction: false }}
-        pagination={pagination}
+        fadeEffect={{ crossFade: true }}
+        loop
+        speed={950}
+        autoplay={{ delay: 6500, disableOnInteraction: false, pauseOnMouseEnter: true }}
+        onSwiper={(swiper) => { swiperRef.current = swiper; }}
+        onSlideChange={(swiper) => setActiveIndex(swiper.realIndex)}
         className={styles.swiperContainer}
       >
-        {/* Slide 1 */}
-        <SwiperSlide>
-          {({ isActive }) => (
-            <div className={styles.slideWrapper}>
-              <div className={styles.container}>
-                
-                {/* Main Content (Left Side) */}
-                <div className={styles.content}>
-                  <motion.h1 
-                    initial={{ opacity: 0, y: 30 }}
-                    animate={{ opacity: isActive ? 1 : 0, y: isActive ? 0 : 30 }}
-                    transition={{ duration: 0.8 }}
-                    className={styles.title}
-                  >
-                    EDUCATION FOR <br />
-                    THE <span className={styles.highlight}>NEXT</span> <br />
-                    GENERATION
-                  </motion.h1>
-
-                  <motion.p 
-                    initial={{ opacity: 0, y: 30 }}
-                    animate={{ opacity: isActive ? 1 : 0, y: isActive ? 0 : 30 }}
-                    transition={{ duration: 0.8, delay: 0.2 }}
-                    className={styles.subtitle}
-                  >
-                    Empowering Future Innovators, <br />
-                    Leaders & Global Citizens
-                  </motion.p>
-
-                  <motion.div 
-                    initial={{ opacity: 0, y: 30 }}
-                    animate={{ opacity: isActive ? 1 : 0, y: isActive ? 0 : 30 }}
-                    transition={{ duration: 0.8, delay: 0.4 }}
-                    className={styles.actions}
-                  >
-                    <button className={styles.primaryBtn}>
-                      Explore Campus <ArrowRight size={18} />
-                    </button>
-                    <button className={styles.secondaryBtn}>
-                      Admissions <ArrowRight size={18} />
-                    </button>
-                  </motion.div>
-                </div>
-
-              {/* Floating Island Asset (Center/Right) */}
-              <div className={styles.centerAsset}>
-                <motion.div 
-                  className={styles.islandContainer}
-                  animate={{ y: [-10, 10, -10] }}
-                  transition={{ repeat: Infinity, duration: 6, ease: "easeInOut" }}
-                >
-                  {/* Generated Image */}
-                  <Image 
-                    src="/images/school-img.png" 
-                    alt="School Building" 
-                    layout="fill" 
-                    objectFit="contain"
-                    priority
-                  />
-                </motion.div>
-
-                {/* Floating Glassmorphic Badges */}
-                <motion.div 
-                  initial={{ opacity: 0, scale: 0.8 }}
-                  animate={{ opacity: isActive ? 1 : 0, scale: isActive ? 1 : 0.8 }}
-                  transition={{ duration: 0.8, delay: 0.6 }}
-                  className={`${styles.floatingBadge} ${styles.badgeTop}`}
-                >
-                  <div className={styles.badgeText}>
-                    <strong>25+</strong>
-                    <span>Years of<br/>Excellence</span>
-                  </div>
-                </motion.div>
-
-                <motion.div 
-                  initial={{ opacity: 0, scale: 0.8 }}
-                  animate={{ opacity: isActive ? 1 : 0, scale: isActive ? 1 : 0.8 }}
-                  transition={{ duration: 0.8, delay: 0.8 }}
-                  className={`${styles.floatingBadge} ${styles.badgeRight}`}
-                >
-                  <div className={styles.badgeText}>
-                    <strong>100%</strong>
-                    <span>Results<br/>Driven</span>
-                  </div>
-                </motion.div>
-
-                <motion.div 
-                  initial={{ opacity: 0, scale: 0.8 }}
-                  animate={{ opacity: isActive ? 1 : 0, scale: isActive ? 1 : 0.8 }}
-                  transition={{ duration: 0.8, delay: 1 }}
-                  className={`${styles.floatingBadge} ${styles.badgeLeft}`}
-                >
-                  <div className={styles.badgeText}>
-                    <strong>Future</strong>
-                    <span>Ready<br/>Students</span>
-                  </div>
-                </motion.div>
-
-                {/* Small floating gems/bubbles */}
-                <motion.div className={`${styles.gem} ${styles.gem1}`} animate={{ opacity: isActive ? 0.8 : 0, y: [0, -15, 0], rotate: [0, 15, 0] }} transition={{ repeat: Infinity, duration: 4, ease: "easeInOut" }} />
-                <motion.div className={`${styles.gem} ${styles.gem2}`} animate={{ opacity: isActive ? 0.8 : 0, y: [0, -20, 0], rotate: [0, -15, 0] }} transition={{ repeat: Infinity, duration: 5, ease: "easeInOut", delay: 1 }} />
-                <motion.div className={`${styles.gem} ${styles.gem3}`} animate={{ opacity: isActive ? 0.8 : 0, y: [0, -10, 0], rotate: [0, 20, 0] }} transition={{ repeat: Infinity, duration: 3.5, ease: "easeInOut", delay: 0.5 }} />
-              </div>
-              
-            </div>
-          </div>
-          )}
-        </SwiperSlide>
-
-        {/* You can add more slides here if needed for auto-play, replicating the structure with different content */}
-        <SwiperSlide>
-          {({ isActive }) => (
-            <div className={styles.slideWrapper}>
-              <div className={styles.container}>
-                <div className={styles.content}>
-                  <motion.h1 
-                    initial={{ opacity: 0, y: 30 }}
-                    animate={{ opacity: isActive ? 1 : 0, y: isActive ? 0 : 30 }}
-                    transition={{ duration: 0.8 }}
-                    className={styles.title}
-                  >
-                    DISCOVER A <br />
-                    <span className={styles.highlight}>WORLD CLASS</span> <br />
-                    ENVIRONMENT
-                  </motion.h1>
-                  <motion.p 
-                    initial={{ opacity: 0, y: 30 }}
-                    animate={{ opacity: isActive ? 1 : 0, y: isActive ? 0 : 30 }}
-                    transition={{ duration: 0.8, delay: 0.2 }}
-                    className={styles.subtitle}
-                  >
-                    State-of-the-art facilities designed for <br />
-                    holistic student development.
-                  </motion.p>
-                  <motion.div 
-                    initial={{ opacity: 0, y: 30 }}
-                    animate={{ opacity: isActive ? 1 : 0, y: isActive ? 0 : 30 }}
-                    transition={{ duration: 0.8, delay: 0.4 }}
-                    className={styles.actions}
-                  >
-                    <button className={styles.primaryBtn}>
-                      Take a Tour <ArrowRight size={18} />
-                    </button>
-                  </motion.div>
-                </div>
-              <div className={styles.centerAsset}>
-                <motion.div 
-                  className={styles.islandContainer}
-                  animate={{ y: [-10, 10, -10] }}
-                  transition={{ repeat: Infinity, duration: 6, ease: "easeInOut" }}
-                >
-                  {/* Same image for demo, could be different */}
-                  <Image src="/images/school-img.png" alt="Facilities" layout="fill" objectFit="contain" priority />
-                </motion.div>
+        {slides.map((slide) => (
+          <SwiperSlide key={slide.category}>
+            <div className={styles.slide}>
+              <div
+                className={styles.photo}
+                style={{ backgroundImage: `url("${slide.image}")` }}
+                aria-hidden="true"
+              />
+              <div className={styles.shade} aria-hidden="true" />
+              <div className={styles.copy}>
+                <h1 className={styles.title}>{slide.title}</h1>
+                <span className={styles.accentLine} />
+                <p className={styles.description}>{slide.description}</p>
               </div>
             </div>
-          </div>
-          )}
-        </SwiperSlide>
+          </SwiperSlide>
+        ))}
       </Swiper>
 
-      {/* Static Elements overlaying the slider (Stats Bar, Right Nav, Play Button) */}
-      
-      {/* Bottom Stats Bar */}
-      <div className={`${styles.statsBarWrapper} heroOverlayStat`}>
-        <div className={styles.statsBar}>
-          <div className={styles.statItem}>
-            <div className={styles.statIconWrapper}><Users size={20} /></div>
-            <div className={styles.statContent}>
-              <strong>15,000+</strong>
-              <span>Happy Students</span>
-            </div>
-          </div>
-          <div className={styles.statDivider} />
-          <div className={styles.statItem}>
-            <div className={styles.statIconWrapper}><Trophy size={20} /></div>
-            <div className={styles.statContent}>
-              <strong>25+</strong>
-              <span>Years of Excellence</span>
-            </div>
-          </div>
-          <div className={styles.statDivider} />
-          <div className={styles.statItem}>
-            <div className={styles.statIconWrapper}><Award size={20} /></div>
-            <div className={styles.statContent}>
-              <strong>100%</strong>
-              <span>Results Achieved</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Right Vertical Quick Links */}
-      <div className={`${styles.rightNav} heroRightNav`}>
-        <div className={styles.rightNavContainer}>
-          <button className={styles.rightNavItem}><Home size={18} /></button>
-          <button className={styles.rightNavItem}><BookOpen size={18} /></button>
-          <button className={styles.rightNavItem}><Microscope size={18} /></button>
-          <button className={styles.rightNavItem}><ImageIcon size={18} /></button>
-        </div>
-      </div>
-
-      {/* Play Video Button (Right Bottom) */}
-      <button className={`${styles.playVideoBtn} heroPlayBtn`}>
-        <Play size={24} fill="currentColor" />
-      </button>
-
+      <nav className={styles.categoryBar} aria-label="Campus highlights">
+        {slides.map((slide, index) => {
+          const Icon = slide.icon;
+          return (
+            <button
+              type="button"
+              key={slide.category}
+              className={`${styles.category} ${activeIndex === index ? styles.categoryActive : ""}`}
+              aria-current={activeIndex === index ? "true" : undefined}
+              onClick={() => swiperRef.current?.slideToLoop(index)}
+            >
+              <Icon size={27} strokeWidth={1.8} aria-hidden="true" />
+              <span>{slide.category}</span>
+            </button>
+          );
+        })}
+      </nav>
     </section>
   );
 }
