@@ -112,8 +112,12 @@
 }
 
 .swiperContainer {
-  width: 100%;
-  height: 100%;
+  /* Swiper clips slide overflow. Expand only its clipping box so lifted cards
+     and their shadows remain visible without changing the grid dimensions. */
+  width: calc(100% + 20px);
+  height: calc(100% + 20px);
+  margin: -10px;
+  padding: 10px;
 }
 
 /* Fix Swiper Grid styling */
@@ -139,12 +143,13 @@
   color: white;
   display: flex;
   flex-direction: column;
-  transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.4s ease;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
   box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+  will-change: transform;
 }
 
 .card:hover {
-  transform: translateY(-5px) scale(1.02);
+  transform: translateY(-4px) scale(1.015);
   box-shadow: 0 20px 40px rgba(0,0,0,0.15);
   z-index: 10;
 }
@@ -163,7 +168,7 @@
   mask-image: linear-gradient(to right, transparent 0%, black 100%);
   opacity: 0.6;
   mix-blend-mode: overlay;
-  transition: transform 0.7s ease;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .card:hover .cardBg {
