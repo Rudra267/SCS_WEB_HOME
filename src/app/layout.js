@@ -1,4 +1,4 @@
-import { Inter, Outfit, Plus_Jakarta_Sans, Poppins } from "next/font/google";
+import { Geist, Inter, Outfit, Plus_Jakarta_Sans, Poppins } from "next/font/google";
 import "./globals.css";
 import "../styles/design-tokens.css";
 import "../styles/animations.css";
@@ -7,6 +7,11 @@ import LenisProvider from "../components/LenisProvider";
 const inter = Inter({
   subsets: ["latin"],
   variable: "--font-inter",
+});
+
+const geist = Geist({
+  subsets: ["latin"],
+  variable: "--font-geist",
 });
 
 const outfit = Outfit({
@@ -35,7 +40,7 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${inter.variable} ${outfit.variable} ${plusJakarta.variable} ${poppins.variable}`}>
+    <html lang="en" className={`${geist.variable} ${inter.variable} ${outfit.variable} ${plusJakarta.variable} ${poppins.variable}`}>
       <body>
         <LenisProvider>
           {children}

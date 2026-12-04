@@ -47,11 +47,12 @@
 }
 
 .logoText strong {
-  font-family: var(--font-plus-jakarta), sans-serif;
-  font-size: 1.25rem;
-  font-weight: 700;
+  font-family: var(--font-geist), "Geist Fallback", Arial, Helvetica, sans-serif;
+  font-size: 1.125rem;
+  font-weight: 800;
+  letter-spacing: -0.055em;
   color: white;
-  line-height: 1.1;
+  line-height: 1;
 }
 
 .logoText span {
