@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
@@ -12,6 +12,20 @@ gsap.registerPlugin(ScrollTrigger);
 
 export default function NewsEvents() {
   const containerRef = useRef(null);
+  const [newsList, setNewsList] = useState([]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch("/api/parent-stories-news", { signal: controller.signal, cache: "no-store" })
+      .then(async (response) => {
+        const payload = await response.json();
+        if (!response.ok) throw new Error(payload.error || "Unable to load news.");
+        return payload;
+      })
+      .then((payload) => setNewsList(payload.news))
+      .catch((error) => { if (error.name !== "AbortError") setNewsList([]); });
+    return () => controller.abort();
+  }, []);
 
   useGSAP(() => {
     gsap.from(containerRef.current, {
@@ -25,27 +39,6 @@ export default function NewsEvents() {
       ease: "power2.out",
     });
   }, { scope: containerRef });
-
-  const newsList = [
-    {
-      id: 1,
-      title: "Science Exhibition 2024",
-      date: "10 May 2024",
-      image: "https://images.unsplash.com/photo-1564069114553-7215e1ff1890?auto=format&fit=crop&q=80&w=200",
-    },
-    {
-      id: 2,
-      title: "Sports Meet 2024",
-      date: "05 May 2024",
-      image: "https://images.unsplash.com/photo-1579952363873-27f3bade9f55?auto=format&fit=crop&q=80&w=200",
-    },
-    {
-      id: 3,
-      title: "Education Summit 2024",
-      date: "01 May 2024",
-      image: "https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&q=80&w=200",
-    },
-  ];
 
   return (
     <div 
@@ -67,32 +60,41 @@ export default function NewsEvents() {
       <div className={styles.contentGrid}>
         
         {/* Left Featured Item */}
-        <div className={styles.featuredCard} style={{ backgroundImage: `url(https://images.unsplash.com/photo-1511629091441-ee46146481b6?auto=format&fit=crop&q=80&w=600)` }}>
+        {newsList[0] && <div className={styles.featuredCard} style={newsList[0].image_url ? { backgroundImage: `url(${newsList[0].image_url})` } : undefined}>
           <div className={styles.overlay}></div>
           <button className={styles.playBtn}>
             <Play fill="white" size={20} />
           </button>
           <div className={styles.featuredContent}>
-            <h3>Annual Day Celebration 2024</h3>
-            <span className={styles.date}>15 May 2024</span>
-            <p>A spectacular celebration of talent, creativity and excellence.</p>
+            <h3>{newsList[0].title}</h3>
+            <span className={styles.date}>{newsList[0].event_date}</span>
+            <p>{newsList[0].description}</p>
           </div>
           <div className={styles.featuredArrow}>
             <ArrowRight size={16} />
           </div>
-        </div>
+        </div>}
 
         {/* Right List Items */}
-        <div className={styles.listContainer}>
-          {newsList.map((item) => (
+        <div
+          className={styles.listContainer}
+          onWheel={(event) => {
+            const list = event.currentTarget;
+            if (list.scrollHeight <= list.clientHeight) return;
+            event.preventDefault();
+            event.stopPropagation();
+            list.scrollTop += event.deltaY;
+          }}
+        >
+          {newsList.slice(1).map((item) => (
             <div key={item.id} className={styles.listItem}>
               <div 
                 className={styles.listImg} 
-                style={{ backgroundImage: `url(${item.image})` }}
+                style={item.image_url ? { backgroundImage: `url(${item.image_url})` } : undefined}
               />
               <div className={styles.listContent}>
                 <h4>{item.title}</h4>
-                <span>{item.date}</span>
+                <span>{item.event_date}</span>
               </div>
               <ChevronRight size={16} className={styles.listArrow} />
             </div>

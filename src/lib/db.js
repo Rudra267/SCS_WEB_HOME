@@ -3,7 +3,7 @@ import "server-only";
 import pg from "pg";
 
 const { Pool } = pg;
-const CMS_SCHEMA = "cms_management";
+const CMS_SCHEMA = "cms_managment";
 
 function getDatabaseConfig() {
   const requiredVariables = [
@@ -29,7 +29,8 @@ function getDatabaseConfig() {
     throw new Error("DB_PORT must be a valid TCP port.");
   }
 
-  if ((process.env.DB_SCHEMA || CMS_SCHEMA) !== CMS_SCHEMA) {
+  const configuredSchema = process.env.DB_SCHEMA || CMS_SCHEMA;
+  if (![CMS_SCHEMA, "cms_management"].includes(configuredSchema)) {
     throw new Error(`This application may only use the ${CMS_SCHEMA} schema.`);
   }
 

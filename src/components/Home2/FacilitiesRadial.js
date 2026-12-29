@@ -1,56 +1,62 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import styles from "./FacilitiesRadial.module.css";
-import { ArrowRight, Trophy, FlaskConical, Building, ShieldCheck, Bus, BookOpen } from "lucide-react";
+import { ArrowRight, Trophy, FlaskConical, Building, Bus, BookOpen } from "lucide-react";
+import libraryImage from "@/imgs/about/our_journey.jpg";
+import visionImage from "@/imgs/about/vision.jpg";
+import missionImage from "@/imgs/about/mission.jpg";
+import whoWeAreImage from "@/imgs/about/who_we_are.jpg";
 
 gsap.registerPlugin(ScrollTrigger);
+
+const localFacilityImages = {
+  "our_journey.jpg": libraryImage.src,
+  "vision.jpg": visionImage.src,
+  "mission.jpg": missionImage.src,
+  "who_we_are.jpg": whoWeAreImage.src,
+};
+const facilityIcons = [
+  <FlaskConical size={24} color="#f59e0b" key="lab" />,
+  <Trophy size={24} color="#3b82f6" key="sports" />,
+  <BookOpen size={24} color="#10b981" key="library" />,
+  <Building size={24} color="#8b5cf6" key="hostel" />,
+  <Bus size={24} color="#ec4899" key="transport" />,
+];
 
 export default function FacilitiesRadial() {
   const containerRef = useRef(null);
   const galleryRef = useRef(null);
   const [activeCard, setActiveCard] = useState(0);
+  const [facilities, setFacilities] = useState([]);
+  const [failedImages, setFailedImages] = useState({});
 
-  const facilities = [
-    {
-      id: 1,
-      title: "Advanced Laboratories",
-      desc: "State-of-the-art equipment for physics, chemistry, and biology.",
-      icon: <FlaskConical size={24} color="#f59e0b" />,
-      image: "https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&q=80&w=800",
-    },
-    {
-      id: 2,
-      title: "Sports Complex",
-      desc: "Olympic-standard facilities for indoor and outdoor sports.",
-      icon: <Trophy size={24} color="#3b82f6" />,
-      image: "https://images.unsplash.com/photo-1579952363873-27f3bade9f55?auto=format&fit=crop&q=80&w=800",
-    },
-    {
-      id: 3,
-      title: "Digital Library",
-      desc: "Extensive collection of books, journals, and digital resources.",
-      icon: <BookOpen size={24} color="#10b981" />,
-      image: "https://images.unsplash.com/photo-1521587760476-6c12a4b040da?auto=format&fit=crop&q=80&w=800",
-    },
-    {
-      id: 4,
-      title: "Premium Hostel",
-      desc: "Safe, comfortable, and homely residential facilities.",
-      icon: <Building size={24} color="#8b5cf6" />,
-      image: "https://images.unsplash.com/photo-1555854877-bab0e564b8d5?auto=format&fit=crop&q=80&w=800",
-    },
-    {
-      id: 5,
-      title: "Safe Transport",
-      desc: "GPS-enabled fleet ensuring secure commute for students.",
-      icon: <Bus size={24} color="#ec4899" />,
-      image: "https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&q=80&w=800",
-    },
-  ];
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch("/api/facilities", { signal: controller.signal, cache: "no-store" })
+      .then(async (response) => {
+        const payload = await response.json();
+        if (!response.ok) throw new Error(payload.error || "Unable to load facilities.");
+        return payload;
+      })
+      .then((payload) => {
+        setFacilities(payload.cards.map((card, index) => ({
+          ...card,
+          title: card.heading || card.title,
+          desc: card.description,
+          icon: facilityIcons[index % facilityIcons.length],
+          image: card.background_image || localFacilityImages[card.image_name] || "",
+          fallbackImage: localFacilityImages[card.image_name] || "",
+        })));
+      })
+      .catch((error) => {
+        if (error.name !== "AbortError") setFacilities([]);
+      });
+    return () => controller.abort();
+  }, []);
 
   useGSAP(() => {
     // Entrance Animation
@@ -120,25 +126,35 @@ export default function FacilitiesRadial() {
         {facilities.map((facility, index) => (
           <div 
             key={facility.id}
-            className={`${styles.card} facilityCard`}
+            className={`${styles.card} ${!facility.image || failedImages[facility.id] === "hidden" ? styles.cardNoImage : ""} facilityCard`}
             style={{ flex: index === activeCard ? 4 : 1 }}
             onMouseEnter={() => handleMouseEnter(index)}
           >
-            <img 
-              src={facility.image} 
-              alt={facility.title} 
-              className={styles.cardImage} 
-            />
-            <div className={styles.cardOverlay}></div>
+            {(failedImages[facility.id] || facility.image) && failedImages[facility.id] !== "hidden" && (
+              <img
+                src={failedImages[facility.id] || facility.image}
+                alt={facility.title}
+                className={styles.cardImage}
+                onError={() => setFailedImages((current) => ({
+                  ...current,
+                  [facility.id]: facility.fallbackImage && current[facility.id] !== facility.fallbackImage
+                    ? facility.fallbackImage
+                    : "hidden",
+                }))}
+              />
+            )}
+            {facility.image && failedImages[facility.id] !== "hidden" && <div className={styles.cardOverlay}></div>}
             
             <div className={styles.cardContent}>
               <div className={styles.iconWrapper}>
                 {facility.icon}
               </div>
               <div>
-                <h3 className={styles.cardTitle}>{facility.title}</h3>
+                <h3 className={`${styles.cardTitle} ${index === activeCard ? styles.cardTextActive : ""}`}>
+                  {facility.title}
+                </h3>
                 <p 
-                  className={`${styles.cardDesc} cardDesc`}
+                  className={`${styles.cardDesc} ${index === activeCard ? styles.cardTextActive : ""} cardDesc`}
                   style={{ 
                     opacity: index === activeCard ? 1 : 0, 
                     transform: `translateY(${index === activeCard ? '0px' : '20px'})` 

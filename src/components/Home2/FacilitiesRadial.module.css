@@ -79,6 +79,18 @@
   flex: 1;
 }
 
+.cardNoImage {
+  background: #eef2f8;
+}
+
+.cardNoImage .cardContent {
+  color: #0a0f2c;
+}
+
+.cardNoImage .cardDesc {
+  color: #536078;
+}
+
 .cardImage {
   position: absolute;
   top: 0;
@@ -138,12 +150,21 @@
   font-weight: 700;
   margin: 0;
   white-space: nowrap;
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 0.28s ease, transform 0.28s ease;
+}
+
+.cardTextActive {
+  opacity: 1;
+  transform: translateY(0);
 }
 
 .cardDesc {
   font-size: 0.875rem;
   opacity: 0;
   transform: translateY(20px);
+  transition: opacity 0.3s ease, transform 0.3s ease;
   /* GSAP will animate this in when active */
 }
 

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
@@ -12,6 +12,20 @@ gsap.registerPlugin(ScrollTrigger);
 
 export default function PreFooterCTA() {
   const containerRef = useRef(null);
+  const [content, setContent] = useState(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch("/api/admissions-cta", { signal: controller.signal, cache: "no-store" })
+      .then(async (response) => {
+        const payload = await response.json();
+        if (!response.ok) throw new Error(payload.error || "Unable to load admissions CTA.");
+        return payload;
+      })
+      .then((payload) => setContent(payload.section))
+      .catch((error) => { if (error.name !== "AbortError") setContent(null); });
+    return () => controller.abort();
+  }, []);
 
   useGSAP(() => {
     gsap.from(containerRef.current, {
@@ -33,28 +47,24 @@ export default function PreFooterCTA() {
     >
       <div className={styles.container}>
         
-        <img 
-          src="https://images.unsplash.com/photo-1427504494785-3a9ca7044f45?auto=format&fit=crop&q=80&w=1200" 
-          alt="Indian School Kids with Bags" 
-          className={styles.studentsImg}
-        />
+        {content?.image_url && <img src={content.image_url} alt={content.image_name || content.heading} className={styles.studentsImg} />}
         <div className={styles.overlay}></div>
 
         <div className={styles.content}>
-          <span className={styles.eyebrow}>READY TO SHAPE</span>
-          <h2 className={styles.title}>YOUR CHILD'S <span className={styles.highlight}>FUTURE?</span></h2>
-          <p className={styles.subtitle}>Admissions Open for Academic Year 2024-25. Join a community dedicated to academic excellence and holistic growth.</p>
-          <button className={styles.applyBtn}>
-            Apply Now <ArrowRight size={18} />
+          <span className={styles.eyebrow}>{content?.subheading}</span>
+          <h2 className={styles.title}>{content?.heading}</h2>
+          <p className={styles.subtitle}>{content?.description}</p>
+          <button className={styles.applyBtn} onClick={() => content?.button_link && (window.location.href = content.button_link)}>
+            {content?.button_text} <ArrowRight size={18} />
           </button>
         </div>
 
         <div className={styles.admissionBlock}>
           <div>
-            <span className={styles.admTitle}>Admissions</span>
-            <span className={styles.admYear}>2024 - 2025</span>
+            <span className={styles.admTitle}>{content?.badge_title}</span>
+            <span className={styles.admYear}>{content?.badge_year}</span>
           </div>
-          <button className={styles.circleBtn}><ArrowRight size={20} color="#04061A" /></button>
+          <button className={styles.circleBtn} onClick={() => content?.badge_link && (window.location.href = content.badge_link)}><ArrowRight size={20} color="#04061A" /></button>
         </div>
 
       </div>

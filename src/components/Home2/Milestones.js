@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
@@ -11,16 +11,30 @@ gsap.registerPlugin(ScrollTrigger);
 
 export default function Milestones() {
   const containerRef = useRef(null);
-  const num1Ref = useRef(null);
-  const num2Ref = useRef(null);
-  const num3Ref = useRef(null);
+  const numberRefs = useRef([]);
+  const [statistics, setStatistics] = useState([]);
 
-  const awards = [
-    { id: 1, title: "National Education Excellence Award", year: "2024" },
-    { id: 2, title: "Best School for Innovation", year: "2023" },
-    { id: 3, title: "Academic Excellence Award", year: "2022" },
-    { id: 4, title: "Outstanding Community Impact", year: "2021" },
-  ];
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch("/api/statistics", { signal: controller.signal, cache: "no-store" })
+      .then(async (response) => {
+        const payload = await response.json();
+        if (!response.ok) throw new Error(payload.error || "Unable to load statistics.");
+        return payload;
+      })
+      .then((payload) => setStatistics(payload.cards))
+      .catch((error) => { if (error.name !== "AbortError") setStatistics([]); });
+    return () => controller.abort();
+  }, []);
+
+  useEffect(() => {
+    statistics.forEach((stat, index) => {
+      const node = numberRefs.current[index];
+      const target = Number.parseInt(stat.value, 10);
+      if (!node || Number.isNaN(target)) return;
+      gsap.fromTo(node, { innerText: 0 }, { innerText: target, duration: 2, ease: "power2.out", snap: { innerText: 1 }, scrollTrigger: { trigger: ".statsGrid", start: "top 85%" } });
+    });
+  }, [statistics]);
 
   useGSAP(() => {
     // Container Entrance
@@ -47,28 +61,6 @@ export default function Milestones() {
       stagger: 0.15,
       ease: "back.out(1.2)",
     });
-
-    // Number Counters
-    const animateCounter = (ref, target) => {
-      gsap.to({ val: 0 }, {
-        val: target,
-        duration: 2,
-        ease: "power2.out",
-        scrollTrigger: {
-          trigger: ".statsGrid",
-          start: "top 85%",
-        },
-        onUpdate: function () {
-          if (ref.current) {
-            ref.current.innerText = Math.floor(this.targets()[0].val);
-          }
-        },
-      });
-    };
-
-    animateCounter(num1Ref, 25);
-    animateCounter(num2Ref, 150);
-    animateCounter(num3Ref, 100);
 
     // Staggered Awards Grid with 3D Reveal
     gsap.from(".awardCard", {
@@ -107,52 +99,22 @@ export default function Milestones() {
 
       {/* Large Stats */}
       <div className={`${styles.statsGrid} statsGrid`}>
-        
-        <div className={`${styles.statCard} statCard`}>
-          <div className={styles.iconWrapper}>
-            <Trophy color="white" size={32} />
-          </div>
-          <div className={styles.numberWrapper}>
-            <span className={styles.number} ref={num1Ref}>0</span>
-            <span className={styles.suffix}>+</span>
-          </div>
-          <span className={styles.label}>Years of Experience</span>
-        </div>
-
-        <div className={`${styles.statCard} statCard`}>
-          <div className={styles.iconWrapper}>
-            <Users color="white" size={32} />
-          </div>
-          <div className={styles.numberWrapper}>
-            <span className={styles.number} ref={num2Ref}>0</span>
-            <span className={styles.suffix}>k+</span>
-          </div>
-          <span className={styles.label}>Successful Alumni</span>
-        </div>
-
-        <div className={`${styles.statCard} statCard`}>
-          <div className={styles.iconWrapper}>
-            <GraduationCap color="white" size={32} />
-          </div>
-          <div className={styles.numberWrapper}>
-            <span className={styles.number} ref={num3Ref}>0</span>
-            <span className={styles.suffix}>%</span>
-          </div>
-          <span className={styles.label}>Academic Success Rate</span>
-        </div>
-
+        {statistics.map((stat, index) => {
+          const Icon = stat.icon === "people" ? Users : stat.icon === "cap" ? GraduationCap : Trophy;
+          return (
+            <div className={`${styles.statCard} statCard`} key={stat.id}>
+              <div className={styles.iconWrapper} style={{ background: stat.color, boxShadow: `0 10px 20px ${stat.color}33` }}><Icon color="white" size={32} /></div>
+              <div className={styles.numberWrapper}>
+                <span className={styles.number} ref={(node) => { numberRefs.current[index] = node; }}>{stat.value}</span>
+                <span className={styles.suffix} style={{ color: stat.color }}>{stat.suffix}</span>
+              </div>
+              <span className={styles.label}>{stat.label}</span>
+            </div>
+          );
+        })}
       </div>
 
       {/* Awards */}
-      <div className={`${styles.awardsGrid} awardsGrid`}>
-        {awards.map((award) => (
-          <div key={award.id} className={`${styles.awardCard} awardCard`}>
-            <span className={styles.awardYear}>{award.year}</span>
-            <h4 className={styles.awardTitle}>{award.title}</h4>
-            <Star fill="#EAB308" color="#EAB308" size={24} />
-          </div>
-        ))}
-      </div>
 
     </div>
   );

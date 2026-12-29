@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
@@ -17,6 +17,20 @@ gsap.registerPlugin(ScrollTrigger);
 
 export default function ParentStories() {
   const containerRef = useRef(null);
+  const [stories, setStories] = useState([]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch("/api/parent-stories-news", { signal: controller.signal, cache: "no-store" })
+      .then(async (response) => {
+        const payload = await response.json();
+        if (!response.ok) throw new Error(payload.error || "Unable to load parent stories.");
+        return payload;
+      })
+      .then((payload) => setStories(payload.stories))
+      .catch((error) => { if (error.name !== "AbortError") setStories([]); });
+    return () => controller.abort();
+  }, []);
 
   useGSAP(() => {
     gsap.from(containerRef.current, {
@@ -30,30 +44,6 @@ export default function ParentStories() {
       ease: "power2.out",
     });
   }, { scope: containerRef });
-
-  const stories = [
-    {
-      id: 1,
-      quote: "The best decision for my child's future.",
-      author: "Priya Sharma",
-      bgImage: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&q=80&w=400",
-      rating: 5,
-    },
-    {
-      id: 2,
-      quote: "Amazing faculty and environment.",
-      author: "Rajesh Kumar",
-      bgImage: "https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&q=80&w=400",
-      rating: 5,
-    },
-    {
-      id: 3,
-      quote: "Happy with the overall development.",
-      author: "Anita Desai",
-      bgImage: "https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&q=80&w=400",
-      rating: 5,
-    },
-  ];
 
   return (
     <div 
@@ -82,7 +72,7 @@ export default function ParentStories() {
             <SwiperSlide key={story.id}>
               <div 
                 className={styles.storyCard} 
-                style={{ backgroundImage: `url(${story.bgImage})` }}
+                style={story.image_url ? { backgroundImage: `url(${story.image_url})` } : undefined}
               >
                 <div className={styles.overlay}></div>
                 
@@ -91,11 +81,11 @@ export default function ParentStories() {
                 </button>
 
                 <div className={styles.cardContent}>
-                  <p className={styles.quote}>"{story.quote}"</p>
+                  <p className={styles.quote}>&quot;{story.quote}&quot;</p>
                   <div className={styles.cardFooter}>
                     <span className={styles.author}>- {story.author}</span>
                     <div className={styles.stars}>
-                      {[...Array(story.rating)].map((_, i) => (
+                  {[...Array(story.stars || 0)].map((_, i) => (
                         <Star key={i} size={10} fill="#EAB308" color="#EAB308" />
                       ))}
                     </div>

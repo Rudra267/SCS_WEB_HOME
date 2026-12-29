@@ -1,5 +1,5 @@
-import { redirect } from "next/navigation";
+import Home2 from "./home2/page";
 
 export default function Home() {
-  redirect("/home2");
+  return <Home2 />;
 }

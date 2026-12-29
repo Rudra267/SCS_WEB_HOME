@@ -15,16 +15,16 @@ import PreFooterCTA from "../../components/Home2/PreFooterCTA";
 import Home2Footer from "../../components/Home2/Home2Footer";
 import MobileBottomNav from "../../components/Home2/MobileBottomNav";
 
-export default function Home2() {
+export default function Home2({ selectedBranchId }) {
   return (
     <div className="home2-theme">
       <Home2Header />
       <main>
         <Home2Hero />
-        <ChooseUs />
+        <ChooseUs selectedBranchId={selectedBranchId} />
         <StudentJourney />
         <ExcellenceSection />
-        <GlobalStandards />
+        <GlobalStandards selectedBranchId={selectedBranchId} />
         
         {/* Bento Grid Wrapper for the deep UI section */}
         <div className="bentoSection">

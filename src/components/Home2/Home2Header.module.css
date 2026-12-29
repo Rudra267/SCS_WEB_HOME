@@ -86,6 +86,129 @@
   gap: 1rem;
 }
 
+.finderBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  overflow-y: auto;
+  padding: 1.5rem;
+  background: rgba(5, 10, 28, 0.62);
+  backdrop-filter: blur(14px);
+  animation: finderFadeIn 0.25s ease both;
+}
+
+.finderModal {
+  position: relative;
+  display: flex;
+  width: min(1060px, 100%);
+  min-height: 415px;
+  max-height: calc(100vh - 2rem);
+  overflow: visible;
+  padding: 3.5rem 3.5rem 2.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 30px;
+  background: linear-gradient(115deg, rgba(18, 49, 101, 0.82), rgba(10, 22, 53, 0.84));
+  box-shadow: 0 30px 100px rgba(0, 0, 0, 0.45), inset 0 1px rgba(255, 255, 255, 0.16);
+  animation: finderPopIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.finderModal::before {
+  content: "";
+  position: absolute;
+  width: 280px;
+  height: 280px;
+  top: -150px;
+  right: -70px;
+  border-radius: 50%;
+  background: rgba(98, 144, 255, 0.28);
+  filter: blur(30px);
+}
+
+.finderBrand {
+  position: relative;
+  display: flex;
+  width: 255px;
+  flex: 0 0 255px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-right: 2.5rem;
+  border-right: 1px solid rgba(255, 255, 255, 0.2);
+  color: #238bff;
+  text-align: center;
+}
+
+.finderBrand::after {
+  display: none;
+}
+
+.finderBrand h2 { position: relative; z-index: 1; margin: 1.3rem 0 0; color: white; font-size: 2rem; line-height: 1.12; }
+
+.finderMain { position: relative; flex: 1; padding-left: 3rem; }
+
+.finderClose {
+  position: absolute;
+  top: 1.25rem;
+  right: 1.25rem;
+  z-index: 1;
+  width: 40px;
+  height: 40px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  color: white;
+  cursor: pointer;
+}
+
+.finderEyebrow { color: #8eb4ff; font-size: 0.75rem; font-weight: 800; letter-spacing: 0.16em; }
+.finderTitle { position: relative; margin: 0.6rem 0 0.5rem; color: white; font-size: clamp(2rem, 5vw, 3.5rem); font-weight: 900; }
+.finderDescription { position: relative; margin: 0 0 2rem; color: rgba(255, 255, 255, 0.68); }
+.finderSteps { display: grid; grid-template-columns: repeat(4, 1fr); margin: 0 0 2.1rem; }
+.finderStep { position: relative; display: flex; flex-direction: column; align-items: center; gap: 0.5rem; color: rgba(255, 255, 255, 0.72); }
+.finderStep:not(:last-child)::after { content: ""; position: absolute; top: 23px; left: 61%; width: 78%; height: 2px; background: rgba(255, 255, 255, 0.28); }
+.finderStep span { position: relative; z-index: 1; display: grid; width: 46px; height: 46px; place-items: center; border: 2px solid rgba(255, 255, 255, 0.7); border-radius: 50%; font-size: 1.25rem; font-weight: 800; background: #142953; }
+.finderStep strong { font-size: 0.85rem; }
+.finderStepActive { color: white; }
+.finderStepActive span { border-color: #167dff; background: linear-gradient(135deg, #158bff, #2656ef); }
+.finderStepActive:not(:last-child)::after { background: linear-gradient(90deg, #2189ff, rgba(255, 255, 255, 0.3)); }
+.finderFields { position: relative; display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.15rem 1.5rem; }
+.finderSelectLabel { color: rgba(255, 255, 255, 0.75); font-size: 0.75rem; font-weight: 700; }
+.finderSelectWrap { position: relative; margin-top: 0.45rem; }
+.finderSelectButton { width: 100%; min-height: 48px; padding: 0.9rem 2.5rem 0.9rem 3rem; border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 22px; outline: none; background: rgba(255, 255, 255, 0.08); color: #fff; font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
+.finderSelectButton:disabled { cursor: not-allowed; opacity: 0.4; }
+.finderSelectOpen .finderSelectButton { border-color: #4f9bff; background: rgba(59, 130, 246, 0.2); }
+.finderSelectWrap svg { position: absolute; top: 50%; right: 0.9rem; z-index: 2; color: #fff; pointer-events: none; transform: translateY(-50%); }
+.finderSelectWrap > svg:first-child { right: auto; left: 1rem; color: #e8efff; }
+.finderSelectChevron { transition: transform 0.2s ease; }
+.finderSelectOpen .finderSelectChevron { transform: translateY(-50%) rotate(180deg); }
+.finderOptions { position: absolute; top: calc(100% + 0.45rem); right: 0; left: 0; z-index: 20; max-height: 220px; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; padding: 0.35rem; border: 1px solid rgba(112, 166, 255, 0.45); border-radius: 14px; background: #142751; box-shadow: 0 18px 35px rgba(0, 0, 0, 0.35); scrollbar-color: rgba(126, 177, 255, 0.7) transparent; scrollbar-width: thin; animation: finderOptionsIn 0.18s ease both; }
+.finderOptions::-webkit-scrollbar { width: 6px; }
+.finderOptions::-webkit-scrollbar-track { background: transparent; }
+.finderOptions::-webkit-scrollbar-thumb { border-radius: 999px; background: rgba(126, 177, 255, 0.7); }
+.finderOption { display: block; width: 100%; padding: 0.7rem 0.75rem; border: 0; border-radius: 9px; background: transparent; color: rgba(255, 255, 255, 0.82); font: inherit; font-size: 0.82rem; text-align: left; cursor: pointer; }
+.finderOption:hover, .finderOptionSelected { background: rgba(69, 139, 255, 0.28); color: #fff; }
+.finderOption:first-child { color: #9db7e8; }
+.finderSubmit { position: relative; display: flex; align-items: center; justify-content: center; gap: 0.6rem; width: 310px; margin: 1.75rem auto 0; padding: 0.95rem 1.25rem; border: 0; border-radius: 999px; background: linear-gradient(105deg, #00b7f5, #176eff 55%, #b743f4); color: white; font-size: 1rem; font-weight: 800; cursor: pointer; box-shadow: 0 10px 25px rgba(17, 112, 255, 0.3); }
+.finderSubmit:disabled { cursor: not-allowed; opacity: 0.45; }
+.finderError { position: relative; margin: 1rem 0 0; color: #ff9ba9; }
+
+@keyframes finderFadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes finderPopIn { from { opacity: 0; transform: translateY(24px) scale(0.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes finderOptionsIn { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
+
+@media (max-width: 760px) {
+  .finderModal { display: block; padding: 2.5rem 1.5rem 1.5rem; }
+  .finderBrand { width: auto; min-height: 150px; padding: 0 0 1.5rem; border-right: 0; border-bottom: 1px solid rgba(255, 255, 255, 0.2); }
+  .finderMain { padding: 2rem 0 0; }
+  .finderFields { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 460px) {
+  .finderFields { grid-template-columns: 1fr; }
+}
+
 .searchBtn {
   width: 40px;
   height: 40px;

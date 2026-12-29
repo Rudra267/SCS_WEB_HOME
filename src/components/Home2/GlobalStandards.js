@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
@@ -10,8 +10,30 @@ import styles from "./GlobalStandards.module.css";
 // Register ScrollTrigger
 gsap.registerPlugin(ScrollTrigger);
 
-export default function GlobalStandards() {
+const icons = [Globe, Lightbulb, ShieldCheck, Cpu];
+
+export default function GlobalStandards({ selectedBranchId }) {
   const containerRef = useRef(null);
+  const [content, setContent] = useState(null);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const query = selectedBranchId ? `?branchId=${encodeURIComponent(selectedBranchId)}` : "";
+
+    fetch(`/api/global-standards${query}`, { signal: controller.signal, cache: "no-store" })
+      .then(async (response) => {
+        const payload = await response.json();
+        if (!response.ok) throw new Error(payload?.error || "Unable to load Global Standards content.");
+        return payload;
+      })
+      .then(setContent)
+      .catch((loadError) => {
+        if (loadError.name !== "AbortError") setError(loadError.message);
+      });
+
+    return () => controller.abort();
+  }, [selectedBranchId]);
 
   useGSAP(() => {
     // Header animation
@@ -47,55 +69,28 @@ export default function GlobalStandards() {
 
       <div className={styles.container}>
         <div className={`${styles.header} globalHeader`}>
-          <span className={styles.eyebrow}>WORLD CLASS</span>
-          <h2 className={styles.title}>Global Standards of <span className={styles.highlight}>Education</span></h2>
-          <p className={styles.subtitle}>
-            We blend international pedagogies with advanced technological infrastructure to provide a truly global learning experience.
-          </p>
+          <span className={styles.eyebrow}>{content?.section?.subheading || "WORLD CLASS"}</span>
+          <h2 className={styles.title}>{content?.section?.heading || "Global Standards of Education"}</h2>
+          <p className={styles.subtitle}>{content?.section?.description || (error || "Loading Global Standards content…")}</p>
         </div>
 
         <div className={`${styles.grid} globalGrid`}>
-          {/* Card 1 */}
-          <div className={`${styles.card} ${styles.cardLarge} globalCard`}>
-            <div className={styles.iconWrapper}>
-              <Globe size={28} className={styles.iconBlue} />
-            </div>
-            <h3>International Curriculum</h3>
-            <p>Benchmarked against the best educational systems worldwide, fostering global competitiveness.</p>
-            <div className={styles.cardImageGlow} />
-          </div>
-
-          {/* Card 2 */}
-          <div className={`${styles.card} globalCard`}>
-            <div className={styles.iconWrapper}>
-              <Lightbulb size={28} className={styles.iconYellow} />
-            </div>
-            <h3>Innovative Pedagogy</h3>
-            <p>Moving beyond rote learning to foster critical thinking and practical application.</p>
-          </div>
-
-          {/* Card 3 */}
-          <div className={`${styles.card} globalCard`}>
-            <div className={styles.iconWrapper}>
-              <ShieldCheck size={28} className={styles.iconGreen} />
-            </div>
-            <h3>Safe & Secure Campus</h3>
-            <p>State-of-the-art security measures ensuring a safe environment for all students.</p>
-          </div>
-
-          {/* Card 4 */}
-          <div className={`${styles.card} ${styles.cardWide} globalCard`}>
-            <div className={styles.cardContent}>
-              <div className={styles.iconWrapper}>
-                <Cpu size={28} className={styles.iconPurple} />
+          {(content?.cards || []).map((card, index) => {
+            const Icon = icons[index % icons.length];
+            const cardClass = index === 0 ? styles.cardLarge : index === 3 ? styles.cardWide : "";
+            const iconClass = [styles.iconBlue, styles.iconYellow, styles.iconGreen, styles.iconPurple][index % 4];
+            return (
+              <div key={card.id} className={`${styles.card} ${cardClass} globalCard`}>
+                <div className={index === 3 ? styles.cardContent : undefined}>
+                  <div className={styles.iconWrapper}><Icon size={28} className={iconClass} /></div>
+                  <h3>{card.title}</h3>
+                  <p>{card.description}</p>
+                </div>
+                {index === 0 && <div className={styles.cardImageGlow} />}
+                {index === 3 && <div className={styles.techGraphic}><div className={styles.dotGrid} /></div>}
               </div>
-              <h3>Tech-Enabled Classrooms</h3>
-              <p>Smart boards, digital libraries, and AI-assisted learning tools integrated into every classroom.</p>
-            </div>
-            <div className={styles.techGraphic}>
-              <div className={styles.dotGrid}></div>
-            </div>
-          </div>
+            );
+          })}
         </div>
       </div>
     </section>

@@ -111,6 +111,18 @@
   height: 100%;
 }
 
+.statusMessage {
+  min-height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  color: #0A0F2C;
+  font-family: var(--font-sans);
+  font-weight: 700;
+  text-align: center;
+}
+
 .swiperContainer {
   /* Swiper clips slide overflow. Expand only its clipping box so lifted cards
      and their shadows remain visible without changing the grid dimensions. */
@@ -148,6 +160,22 @@
   will-change: transform;
 }
 
+/* Keep the CMS image visible through the colour treatment and add the same
+   readable top-left shade to every card. */
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    135deg,
+    rgba(0, 0, 0, 0.26) 0%,
+    rgba(0, 0, 0, 0.1) 24%,
+    transparent 52%
+  );
+}
+
 .card:hover {
   transform: translateY(-4px) scale(1.015);
   box-shadow: 0 20px 40px rgba(0,0,0,0.15);
@@ -157,6 +185,7 @@
 /* Background Image & Mask */
 .cardBg {
   position: absolute;
+  z-index: 0;
   top: 0;
   right: 0;
   width: 60%;
@@ -166,7 +195,7 @@
   /* Use mask to fade the image into the gradient on the left */
   -webkit-mask-image: linear-gradient(to right, transparent 0%, black 100%);
   mask-image: linear-gradient(to right, transparent 0%, black 100%);
-  opacity: 0.6;
+  opacity: 0.8;
   mix-blend-mode: overlay;
   transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -246,37 +275,37 @@
 
 /* 1. Blue */
 .cardBlue {
-  background: linear-gradient(135deg, #0A43F5 0%, #3B82F6 100%);
+  background: linear-gradient(135deg, rgba(10, 67, 245, 0.88) 0%, rgba(59, 130, 246, 0.88) 100%);
 }
 .cardBlue .cardBtn { color: #0A43F5; }
 
 /* 2. Red / Orange */
 .cardRed {
-  background: linear-gradient(135deg, #F43F5E 0%, #FB923C 100%);
+  background: linear-gradient(135deg, rgba(244, 63, 94, 0.88) 0%, rgba(251, 146, 60, 0.88) 100%);
 }
 .cardRed .cardBtn { color: #F43F5E; }
 
 /* 3. Purple */
 .cardPurple {
-  background: linear-gradient(135deg, #8B5CF6 0%, #D946EF 100%);
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.88) 0%, rgba(217, 70, 239, 0.88) 100%);
 }
 .cardPurple .cardBtn { color: #8B5CF6; }
 
 /* 4. Teal */
 .cardTeal {
-  background: linear-gradient(135deg, #0D9488 0%, #2DD4BF 100%);
+  background: linear-gradient(135deg, rgba(13, 148, 136, 0.88) 0%, rgba(45, 212, 191, 0.88) 100%);
 }
 .cardTeal .cardBtn { color: #0D9488; }
 
 /* 5. Dark Blue */
 .cardDarkBlue {
-  background: linear-gradient(135deg, #1E3A8A 0%, #3B82F6 100%);
+  background: linear-gradient(135deg, rgba(30, 58, 138, 0.88) 0%, rgba(59, 130, 246, 0.88) 100%);
 }
 .cardDarkBlue .cardBtn { color: #1E3A8A; }
 
 /* 6. Yellow / Gold */
 .cardYellow {
-  background: linear-gradient(135deg, #EAB308 0%, #FBBF24 100%);
+  background: linear-gradient(135deg, rgba(234, 179, 8, 0.88) 0%, rgba(251, 191, 36, 0.88) 100%);
 }
 .cardYellow .cardBtn { color: #EAB308; }
 
